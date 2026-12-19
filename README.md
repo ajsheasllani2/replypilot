@@ -141,6 +141,9 @@ replypilot/
 ├── .gitignore
 └── README.md
 ```
+## Application Preview
+
+![ReplyPilot Demo](Screenshot.png)
 
 ## Limitations
 
