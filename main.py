@@ -2,7 +2,8 @@ from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, StringConstraints, ValidationError
 from typing import Annotated
 from groq import APIError, RateLimitError
-
+from fastapi.responses import FileResponse
+from pathlib import Path
 from ai_service import analyze_message, AnalysisResult
 
 app = FastAPI(title="ReplyPilot")
@@ -11,6 +12,13 @@ app = FastAPI(title="ReplyPilot")
 @app.get("/")
 def home():
     return {"message": "Welcome to ReplyPilot"}
+
+
+@app.get("/app")
+def interface():
+    return FileResponse(
+        Path(__file__).parent / "index.html"
+    )
 
 
 class CustomerMessage(BaseModel):

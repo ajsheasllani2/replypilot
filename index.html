@@ -1,0 +1,146 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>ReplyPilot</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f1f5f9;
+            color: #1e293b;
+            margin: 0;
+            padding: 30px;
+        }
+
+        main {
+            max-width: 650px;
+            margin: 40px auto;
+            background: white;
+            padding: 30px;
+            border-radius: 16px;
+            box-shadow: 0 4px 20px #00000010;
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 130px;
+            padding: 12px;
+            box-sizing: border-box;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font: inherit;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            margin-top: 12px;
+            background: #254b78;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        button:disabled {
+            opacity: 0.6;
+        }
+
+        #result {
+            margin-top: 25px;
+            background: #f8fafc;
+            padding: 20px;
+            border-radius: 8px;
+        }
+
+        #reply {
+            white-space: pre-wrap;
+        }
+    </style>
+</head>
+
+<body>
+<main>
+    <h1>ReplyPilot</h1>
+    <p>AI Customer Support Assistant</p>
+
+    <form id="messageForm">
+        <label for="message">Customer message</label>
+        <textarea id="message"
+                  maxlength="1000"
+                  required
+                  placeholder="Enter a customer message..."></textarea>
+
+        <button id="analyzeButton" type="submit">
+            Analyze message
+        </button>
+    </form>
+
+    <p id="status" role="status"></p>
+
+    <section id="result" hidden>
+        <h2>Analysis</h2>
+        <p>Category: <strong id="category"></strong></p>
+        <p>Priority: <strong id="priority"></strong></p>
+        <p>Language: <strong id="language"></strong></p>
+
+        <h3>Suggested reply</h3>
+        <p id="reply"></p>
+    </section>
+</main>
+
+<script>
+    const form = document.getElementById("messageForm");
+    const button = document.getElementById("analyzeButton");
+    const status = document.getElementById("status");
+    const result = document.getElementById("result");
+
+    form.addEventListener("submit", async function(event) {
+        event.preventDefault();
+
+        const message = document.getElementById("message").value.trim();
+
+        if (!message) {
+            status.textContent = "Please enter a message.";
+            return;
+        }
+
+        button.disabled = true;
+        status.textContent = "Analyzing message...";
+        result.hidden = true;
+
+        try {
+            const response = await fetch("/analyze", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({ message: message })
+            });
+
+            if (!response.ok) {
+                throw new Error("Unable to analyze the message.");
+            }
+
+            const data = await response.json();
+
+            document.getElementById("category").textContent = data.category;
+            document.getElementById("priority").textContent = data.priority;
+            document.getElementById("language").textContent = data.language;
+            document.getElementById("reply").textContent = data.suggested_reply;
+
+            result.hidden = false;
+            status.textContent = "";
+
+        } catch (error) {
+            status.textContent = error.message;
+        } finally {
+            button.disabled = false;
+        }
+    });
+</script>
+</body>
+</html>
