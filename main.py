@@ -1,6 +1,6 @@
 from fastapi import FastAPI
 from pydantic import BaseModel
-from ai_service import analyze_message
+from ai_service import analyze_message, AnalysisResult
 
 app = FastAPI(title="ReplyPilot")
 
@@ -11,10 +11,8 @@ def home():
 
 class CustomerMessage(BaseModel):
     message: str
+    
 
-
-@app.post("/analyze")
+@app.post("/analyze", response_model=AnalysisResult)
 def analyze(data: CustomerMessage):
-    result = analyze_message(data.message)
-
-    return {"ai_response": result}
+    return analyze_message(data.message)
