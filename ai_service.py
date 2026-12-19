@@ -6,8 +6,6 @@ from typing import Literal
 
 load_dotenv()
 
-client = Groq(api_key=os.getenv("GROQ_API_KEY"))
-
 
 class AnalysisResult(BaseModel):
     model_config = ConfigDict(extra="forbid")
@@ -22,6 +20,7 @@ class AnalysisResult(BaseModel):
 
 
 def analyze_message(message: str):
+    client = Groq(api_key=os.getenv("GROQ_API_KEY"))
     response = client.chat.completions.create(
         model="openai/gpt-oss-20b",
         messages=[

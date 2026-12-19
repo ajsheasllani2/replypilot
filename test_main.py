@@ -24,7 +24,7 @@ def test_empty_message():
 def test_whitespace_message():
     response = client.post(
         "/analyze",
-        json={"message": ""}
+        json={"message": "   "}
     )
 
     assert response.status_code == 422
